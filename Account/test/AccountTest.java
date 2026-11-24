@@ -35,9 +35,14 @@ public class AccountTest {
     }
 
     @Test
-    public void testifpinIsValid() {
+    public void testifpinIsValid_positiveInteger() {
         int pin = 1234;
         assertTrue(pin >= 1000 && pin <= 9999);
+    }
+    @Test
+    public void testifpinIsValid_negativeInteger() {
+        int pin = -1234;
+        assertFalse(pin >= 1000 && pin <= 9999);
     }
 
 }
