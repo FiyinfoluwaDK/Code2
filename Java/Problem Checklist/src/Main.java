@@ -154,10 +154,10 @@ public class Main {
 
                 System.out.println("\n" + category);
 
-                for (int i = 0; i < categoryProblems.size(); i++) {
+                for (int count = 0; count < categoryProblems.size(); count++) {
 
                     System.out.println(
-                            (i + 1) + ". " + categoryProblems.get(i));
+                            (count + 1) + ". " + categoryProblems.get(count));
                 }
             }
         }
