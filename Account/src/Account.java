@@ -63,9 +63,19 @@ public class Account {
 
     private void validatePin(String pin) {
 
-        if (pin == null || !pin.matches("[0-9]{4}")) {
+        if (pin == null || pin.length() != 4) {
             throw new InvalidPinException(
                     "PIN must contain four digits.");
+        }
+
+        for (int counter = 0; counter < pin.length(); counter++) {
+
+            char digit = pin.charAt(counter);
+
+            if (digit < '0' || digit > '9') {
+                throw new InvalidPinException(
+                        "PIN must contain only digits.");
+            }
         }
     }
 
