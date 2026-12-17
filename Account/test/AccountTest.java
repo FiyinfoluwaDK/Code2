@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class AccountTest {
 
-    Account account = new Account(1, "Fiyin", 1234);
+    Account account = new Account("Fiyin", "1234", 1);
 
 
     @Test
@@ -15,59 +15,59 @@ public class AccountTest {
 
 
     @Test
-    public void testThatAccountNumberIsOne() {
+    public void testThatAccountNameIsFiyin() {
 
-        assertEquals(1, account.getAccountNumber());
+        assertEquals("Fiyin", account.getName());
     }
 
 
     @Test
-    public void testThatAccountNameIsFiyin() {
+    public void testThatAccountNumberIsOne() {
 
-        assertEquals("Fiyin", account.getAccountName());
+        assertEquals(1, account.getNumber());
     }
 
 
     @Test
     public void testThatNewAccountHasZeroBalance() {
 
-        assertEquals(0, account.checkBalance(1234));
+        assertEquals(0, account.checkBalance("1234"));
     }
 
 
     @Test
-    public void testThatBalanceIncreasesWhenDepositing1000() {
+    public void testThatDepositing1000IncreasesBalanceTo1000() {
 
         account.deposit(1000);
 
-        assertEquals(1000, account.checkBalance(1234));
+        assertEquals(1000, account.checkBalance("1234"));
     }
 
 
     @Test
-    public void testThatDepositing1000And500Returns1500() {
+    public void testThatDepositing1000And500IncreasesBalanceTo1500() {
 
         account.deposit(1000);
         account.deposit(500);
 
-        assertEquals(1500, account.checkBalance(1234));
+        assertEquals(1500, account.checkBalance("1234"));
     }
 
 
     @Test
-    public void testThatDepositingNegativeAmountThrowsException() {
+    public void testThatDepositingNegativeAmountThrowsInvalidAmountException() {
 
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(InvalidAmountException.class,
                 () -> account.deposit(-500));
 
-        assertEquals(0, account.checkBalance(1234));
+        assertEquals(0, account.checkBalance("1234"));
     }
 
 
     @Test
-    public void testThatDepositingZeroThrowsException() {
+    public void testThatDepositingZeroThrowsInvalidAmountException() {
 
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(InvalidAmountException.class,
                 () -> account.deposit(0));
     }
 
@@ -76,19 +76,19 @@ public class AccountTest {
     public void testThatDepositing2000AndWithdrawing500Leaves1500() {
 
         account.deposit(2000);
-        account.withdraw(500, 1234);
+        account.withdraw(500, "1234");
 
-        assertEquals(1500, account.checkBalance(1234));
+        assertEquals(1500, account.checkBalance("1234"));
     }
 
 
     @Test
-    public void testThatWithdrawing2000FromZeroBalanceThrowsException() {
+    public void testThatWithdrawing2000FromZeroBalanceThrowsInsufficientFundsException() {
 
-        assertThrows(IllegalArgumentException.class,
-                () -> account.withdraw(2000, 1234));
+        assertThrows(InsufficientFundsException.class,
+                () -> account.withdraw(2000, "1234"));
 
-        assertEquals(0, account.checkBalance(1234));
+        assertEquals(0, account.checkBalance("1234"));
     }
 
 
@@ -97,18 +97,18 @@ public class AccountTest {
 
         account.deposit(1000);
 
-        assertThrows(IllegalArgumentException.class,
-                () -> account.withdraw(-500, 1234));
+        assertThrows(InvalidAmountException.class,
+                () -> account.withdraw(-500, "1234"));
 
-        assertEquals(1000, account.checkBalance(1234));
+        assertEquals(1000, account.checkBalance("1234"));
     }
 
 
     @Test
-    public void testThatWithdrawingZeroThrowsException() {
+    public void testThatWithdrawingZeroThrowsInvalidAmountException() {
 
-        assertThrows(IllegalArgumentException.class,
-                () -> account.withdraw(0, 1234));
+        assertThrows(InvalidAmountException.class,
+                () -> account.withdraw(0, "1234"));
     }
 
 
@@ -117,80 +117,53 @@ public class AccountTest {
 
         account.deposit(1000);
 
-        assertThrows(IllegalArgumentException.class,
-                () -> account.withdraw(500, 5678));
+        assertThrows(InvalidPinException.class,
+                () -> account.withdraw(500, "5678"));
 
-        assertEquals(1000, account.checkBalance(1234));
+        assertEquals(1000, account.checkBalance("1234"));
     }
 
 
     @Test
-    public void testThatCheckingBalanceWithIncorrectPinThrowsException() {
+    public void testThatCheckingBalanceWithIncorrectPinThrowsInvalidPinException() {
 
-        assertThrows(IllegalArgumentException.class,
-                () -> account.checkBalance(5678));
+        assertThrows(InvalidPinException.class,
+                () -> account.checkBalance("5678"));
     }
 
 
     @Test
-    public void testThatCreatingAccountWithNegativePinThrowsException() {
+    public void testThatCreatingAccountWithThreeDigitPinThrowsInvalidPinException() {
 
-        assertThrows(IllegalArgumentException.class,
-                () -> new Account(2, "John", -1234));
+        assertThrows(InvalidPinException.class,
+                () -> new Account("John", "123", 2));
     }
 
 
     @Test
-    public void testThatCreatingAccountWithThreeDigitPinThrowsException() {
+    public void testThatCreatingAccountWithFiveDigitPinThrowsInvalidPinException() {
 
-        assertThrows(IllegalArgumentException.class,
-                () -> new Account(2, "John", 123));
+        assertThrows(InvalidPinException.class,
+                () -> new Account("John", "12345", 2));
     }
 
 
     @Test
-    public void testThatCreatingAccountWithFiveDigitPinThrowsException() {
+    public void testThatCreatingAccountWithAlphabeticalPinThrowsInvalidPinException() {
 
-        assertThrows(IllegalArgumentException.class,
-                () -> new Account(2, "John", 12345));
+        assertThrows(InvalidPinException.class,
+                () -> new Account("John", "abcd", 2));
     }
 
 
     @Test
-    public void testThatPinCanBeChangedFrom1234To5678() {
+    public void testThatCreatingAccountWithPinStartingWithZeroIsValid() {
 
-        account.changePin(1234, 5678);
+        Account secondAccount = new Account("John", "0123", 2);
 
-        assertEquals(0, account.checkBalance(5678));
+        assertEquals(0, secondAccount.checkBalance("0123"));
     }
 
 
-    @Test
-    public void testThatOldPinCannotBeUsedAfterChangingPin() {
-
-        account.changePin(1234, 5678);
-
-        assertThrows(IllegalArgumentException.class,
-                () -> account.checkBalance(1234));
-    }
-
-
-    @Test
-    public void testThatPinCannotBeChangedWithIncorrectOldPin() {
-
-        assertThrows(IllegalArgumentException.class,
-                () -> account.changePin(9999, 5678));
-
-        assertEquals(0, account.checkBalance(1234));
-    }
-
-
-    @Test
-    public void testThatPinCannotBeChangedToAnInvalidPin() {
-
-        assertThrows(IllegalArgumentException.class,
-                () -> account.changePin(1234, 123));
-
-        assertEquals(0, account.checkBalance(1234));
-    }
+    
 }

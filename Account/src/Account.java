@@ -1,59 +1,51 @@
 public class Account {
 
-    private final int accountNumber;
-    private final String accountName;
+    private String name;
     private int balance;
-    private int pin;
+    private String pin;
+    private int number;
 
-    public Account(int accountNumber, String accountName, int pin) {
+
+    public Account(String name, String pin, int number) {
 
         validatePin(pin);
 
-        this.accountNumber = accountNumber;
-        this.accountName = accountName;
+        this.name = name;
         this.pin = pin;
+        this.number = number;
         this.balance = 0;
     }
 
 
-    public int getAccountNumber() {
-        return accountNumber;
+    public String getName() {
+        return name;
     }
 
 
-    public String getAccountName() {
-        return accountName;
-    }
-
-
-    public int checkBalance(int pin) {
-        authenticatePin(pin);
-        return balance;
+    public int getNumber() {
+        return number;
     }
 
 
     public void deposit(int amount) {
 
-        if (amount <= 0) {
-            throw new IllegalArgumentException(
-                    "Deposit amount must be greater than zero.");
-        }
+        validateDeposit(amount);
 
         balance += amount;
     }
 
 
-    public void withdraw(int amount, int pin) {
+    public void withdraw(int amount, String pin) {
 
         authenticatePin(pin);
 
         if (amount <= 0) {
-            throw new IllegalArgumentException(
+            throw new InvalidAmountException(
                     "Withdrawal amount must be greater than zero.");
         }
 
         if (amount > balance) {
-            throw new IllegalArgumentException(
+            throw new InsufficientFundsException(
                     "Insufficient funds.");
         }
 
@@ -61,29 +53,27 @@ public class Account {
     }
 
 
-    public void changePin(int oldPin, int newPin) {
+    public int checkBalance(String pin) {
 
-        authenticatePin(oldPin);
-        validatePin(newPin);
+        authenticatePin(pin);
 
-        pin = newPin;
+        return balance;
     }
 
 
-    private void validatePin(int pin) {
+    private void validatePin(String pin) {
 
-        if (pin < 1000 || pin > 9999) {
-            throw new IllegalArgumentException(
-                    "PIN must be a four-digit number.");
+        if (pin == null || !pin.matches("[0-9]{4}")) {
+            throw new InvalidPinException(
+                    "PIN must contain four digits.");
         }
     }
 
 
-    private void authenticatePin(int pin) {
+    private void authenticatePin(String pin) {
 
-        if (this.pin != pin) {
-            throw new IllegalArgumentException(
-                    "Incorrect PIN.");
+        if (!this.pin.equals(pin)) {
+            throw new InvalidPinException("Incorrect PIN.");
         }
     }
 
@@ -91,7 +81,7 @@ public class Account {
     void validateDeposit(int amount) {
 
         if (amount <= 0) {
-            throw new IllegalArgumentException(
+            throw new InvalidAmountException(
                     "Deposit amount must be greater than zero.");
         }
 

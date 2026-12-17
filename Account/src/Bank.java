@@ -1,22 +1,23 @@
 import java.util.ArrayList;
+import java.util.List;
 
 public class Bank {
 
-    private final String bankName;
-    private final ArrayList<Account> accounts;
+    private String name;
+    private List<Account> accounts;
     private int nextAccountNumber;
 
 
-    public Bank(String bankName) {
+    public Bank(String name) {
 
-        this.bankName = bankName;
+        this.name = name;
         accounts = new ArrayList<>();
         nextAccountNumber = 1;
     }
 
 
-    public String getBankName() {
-        return bankName;
+    public String getName() {
+        return name;
     }
 
 
@@ -25,12 +26,17 @@ public class Bank {
     }
 
 
-    public Account createAccount(String accountName, int pin) {
+    public Account registerCustomer(String firstName,
+                                    String lastName,
+                                    String pin) {
+
+        String name = firstName + " " + lastName;
 
         Account account = new Account(
-                nextAccountNumber, accountName, pin);
+                name, pin, nextAccountNumber);
 
         accounts.add(account);
+
         nextAccountNumber++;
 
         return account;
@@ -41,12 +47,13 @@ public class Bank {
 
         for (Account account : accounts) {
 
-            if (account.getAccountNumber() == accountNumber) {
+            if (account.getNumber() == accountNumber) {
                 return account;
             }
         }
 
-        throw new IllegalArgumentException("Account does not exist.");
+        throw new IllegalArgumentException(
+                "Account does not exist.");
     }
 
 
@@ -58,7 +65,9 @@ public class Bank {
     }
 
 
-    public void withdraw(int accountNumber, int amount, int pin) {
+    public void withdraw(int accountNumber,
+                         int amount,
+                         String pin) {
 
         Account account = findAccount(accountNumber);
 
@@ -66,7 +75,7 @@ public class Bank {
     }
 
 
-    public int checkBalance(int accountNumber, int pin) {
+    public int checkBalance(int accountNumber, String pin) {
 
         Account account = findAccount(accountNumber);
 
@@ -77,10 +86,9 @@ public class Bank {
     public void transfer(int fromAccountNumber,
                          int toAccountNumber,
                          int amount,
-                         int pin) {
+                         String pin) {
 
         if (fromAccountNumber == toAccountNumber) {
-
             throw new IllegalArgumentException(
                     "Cannot transfer to the same account.");
         }
@@ -91,14 +99,20 @@ public class Bank {
         toAccount.validateDeposit(amount);
 
         fromAccount.withdraw(amount, pin);
+
         toAccount.deposit(amount);
     }
 
 
-    public void changePin(int accountNumber, int oldPin, int newPin) {
+    public void removeAccount(int accountNumber, String pin) {
 
         Account account = findAccount(accountNumber);
 
-        account.changePin(oldPin, newPin);
+        if (account.checkBalance(pin) != 0) {
+            throw new IllegalStateException(
+                    "Account balance must be zero before removal.");
+        }
+
+        accounts.remove(account);
     }
 }

@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class BankTest {
 
-    Bank bank = new Bank("First Bank");
+    Bank bank = new Bank("Game Bank");
 
 
     @Test
@@ -15,9 +15,9 @@ public class BankTest {
 
 
     @Test
-    public void testThatBankNameIsFirstBank() {
+    public void testThatBankNameIsGameBank() {
 
-        assertEquals("First Bank", bank.getBankName());
+        assertEquals("Game Bank", bank.getName());
     }
 
 
@@ -29,42 +29,45 @@ public class BankTest {
 
 
     @Test
-    public void testThatBankHasOneAccountAfterCreatingOneAccount() {
+    public void testThatRegisteringOneCustomerCreatesOneAccount() {
 
-        bank.createAccount("Fiyin", 1234);
+        bank.registerCustomer("Fiyin", "Daniel", "1234");
 
         assertEquals(1, bank.getNumberOfAccounts());
     }
 
 
     @Test
-    public void testThatBankHasTwoAccountsAfterCreatingTwoAccounts() {
+    public void testThatRegisteringTwoCustomersCreatesTwoAccounts() {
 
-        bank.createAccount("Fiyin", 1234);
-        bank.createAccount("John", 5678);
+        bank.registerCustomer("Fiyin", "Daniel", "1234");
+        bank.registerCustomer("John", "Doe", "5678");
 
         assertEquals(2, bank.getNumberOfAccounts());
     }
 
 
     @Test
-    public void testThatTwoAccountsHaveDifferentAccountNumbers() {
+    public void testThatRegisteringTwoCustomersCreatesDifferentAccountNumbers() {
 
-        Account firstAccount = bank.createAccount("Fiyin", 1234);
-        Account secondAccount = bank.createAccount("John", 5678);
+        Account firstAccount =
+                bank.registerCustomer("Fiyin", "Daniel", "1234");
 
-        assertNotEquals(firstAccount.getAccountNumber(),
-                secondAccount.getAccountNumber());
+        Account secondAccount =
+                bank.registerCustomer("John", "Doe", "5678");
+
+        assertNotEquals(firstAccount.getNumber(),
+                secondAccount.getNumber());
     }
 
 
     @Test
     public void testThatAccountCanBeFoundUsingAccountNumber() {
 
-        Account account = bank.createAccount("Fiyin", 1234);
+        Account account =
+                bank.registerCustomer("Fiyin", "Daniel", "1234");
 
-        assertSame(account,
-                bank.findAccount(account.getAccountNumber()));
+        assertSame(account, bank.findAccount(1));
     }
 
 
@@ -72,150 +75,210 @@ public class BankTest {
     public void testThatFindingNonexistentAccountThrowsException() {
 
         assertThrows(IllegalArgumentException.class,
-                () -> bank.findAccount(100));
+                () -> bank.findAccount(10));
     }
 
 
     @Test
-    public void testThatCreatingAccountWithInvalidPinDoesNotAddAccount() {
+    public void testThatRegisteringCustomerWithInvalidPinDoesNotCreateAccount() {
 
-        assertThrows(IllegalArgumentException.class,
-                () -> bank.createAccount("Fiyin", 123));
+        assertThrows(InvalidPinException.class,
+                () -> bank.registerCustomer(
+                        "Fiyin", "Daniel", "123"));
 
         assertEquals(0, bank.getNumberOfAccounts());
     }
 
 
     @Test
-    public void testThatBankCanDeposit1000IntoAccount() {
+    public void testThatDepositing1000IntoAccountOneIncreasesBalanceTo1000() {
 
-        bank.createAccount("Fiyin", 1234);
+        bank.registerCustomer("Fiyin", "Daniel", "1234");
+
         bank.deposit(1, 1000);
 
-        assertEquals(1000, bank.checkBalance(1, 1234));
+        assertEquals(1000, bank.checkBalance(1, "1234"));
     }
 
 
     @Test
-    public void testThatBankCanWithdraw500FromAnAccountWith1000() {
+    public void testThatDepositing2000AndWithdrawing500Leaves1500() {
 
-        bank.createAccount("Fiyin", 1234);
+        bank.registerCustomer("Fiyin", "Daniel", "1234");
 
-        bank.deposit(1, 1000);
-        bank.withdraw(1, 500, 1234);
+        bank.deposit(1, 2000);
+        bank.withdraw(1, 500, "1234");
 
-        assertEquals(500, bank.checkBalance(1, 1234));
+        assertEquals(1500, bank.checkBalance(1, "1234"));
     }
 
 
     @Test
     public void testThatDepositingIntoOneAccountDoesNotAffectAnotherAccount() {
 
-        bank.createAccount("Fiyin", 1234);
-        bank.createAccount("John", 5678);
+        bank.registerCustomer("Fiyin", "Daniel", "1234");
+        bank.registerCustomer("John", "Doe", "5678");
 
         bank.deposit(1, 1000);
 
-        assertEquals(1000, bank.checkBalance(1, 1234));
-        assertEquals(0, bank.checkBalance(2, 5678));
+        assertEquals(1000, bank.checkBalance(1, "1234"));
+        assertEquals(0, bank.checkBalance(2, "5678"));
     }
 
 
     @Test
-    public void testThatTransferring300From1000Leaves700And300() {
+    public void testThatTransferring500FromAccountOneToAccountTwoUpdatesBothBalances() {
 
-        bank.createAccount("Fiyin", 1234);
-        bank.createAccount("John", 5678);
+        bank.registerCustomer("Fiyin", "Daniel", "1234");
+        bank.registerCustomer("John", "Doe", "5678");
 
         bank.deposit(1, 1000);
-        bank.transfer(1, 2, 300, 1234);
+        bank.transfer(1, 2, 500, "1234");
 
-        assertEquals(700, bank.checkBalance(1, 1234));
-        assertEquals(300, bank.checkBalance(2, 5678));
+        assertEquals(500, bank.checkBalance(1, "1234"));
+        assertEquals(500, bank.checkBalance(2, "5678"));
     }
 
 
     @Test
-    public void testThatTransferWithInsufficientFundsDoesNotChangeBalances() {
+    public void testThatTransferringWithInsufficientFundsDoesNotChangeBalances() {
 
-        bank.createAccount("Fiyin", 1234);
-        bank.createAccount("John", 5678);
+        bank.registerCustomer("Fiyin", "Daniel", "1234");
+        bank.registerCustomer("John", "Doe", "5678");
 
         bank.deposit(1, 500);
 
-        assertThrows(IllegalArgumentException.class,
-                () -> bank.transfer(1, 2, 1000, 1234));
+        assertThrows(InsufficientFundsException.class,
+                () -> bank.transfer(1, 2, 1000, "1234"));
 
-        assertEquals(500, bank.checkBalance(1, 1234));
-        assertEquals(0, bank.checkBalance(2, 5678));
+        assertEquals(500, bank.checkBalance(1, "1234"));
+        assertEquals(0, bank.checkBalance(2, "5678"));
     }
 
 
     @Test
-    public void testThatTransferWithIncorrectPinDoesNotChangeBalances() {
+    public void testThatTransferringWithIncorrectPinDoesNotChangeBalances() {
 
-        bank.createAccount("Fiyin", 1234);
-        bank.createAccount("John", 5678);
+        bank.registerCustomer("Fiyin", "Daniel", "1234");
+        bank.registerCustomer("John", "Doe", "5678");
 
         bank.deposit(1, 1000);
 
-        assertThrows(IllegalArgumentException.class,
-                () -> bank.transfer(1, 2, 500, 9999));
+        assertThrows(InvalidPinException.class,
+                () -> bank.transfer(1, 2, 500, "9999"));
 
-        assertEquals(1000, bank.checkBalance(1, 1234));
-        assertEquals(0, bank.checkBalance(2, 5678));
-    }
-
-
-    @Test
-    public void testThatTransferToNonexistentAccountDoesNotChangeBalance() {
-
-        bank.createAccount("Fiyin", 1234);
-        bank.deposit(1, 1000);
-
-        assertThrows(IllegalArgumentException.class,
-                () -> bank.transfer(1, 100, 500, 1234));
-
-        assertEquals(1000, bank.checkBalance(1, 1234));
+        assertEquals(1000, bank.checkBalance(1, "1234"));
+        assertEquals(0, bank.checkBalance(2, "5678"));
     }
 
 
     @Test
     public void testThatTransferringNegativeAmountDoesNotChangeBalances() {
 
-        bank.createAccount("Fiyin", 1234);
-        bank.createAccount("John", 5678);
+        bank.registerCustomer("Fiyin", "Daniel", "1234");
+        bank.registerCustomer("John", "Doe", "5678");
+
+        bank.deposit(1, 1000);
+
+        assertThrows(InvalidAmountException.class,
+                () -> bank.transfer(1, 2, -500, "1234"));
+
+        assertEquals(1000, bank.checkBalance(1, "1234"));
+        assertEquals(0, bank.checkBalance(2, "5678"));
+    }
+
+
+    @Test
+    public void testThatTransferringToNonexistentAccountDoesNotChangeBalance() {
+
+        bank.registerCustomer("Fiyin", "Daniel", "1234");
 
         bank.deposit(1, 1000);
 
         assertThrows(IllegalArgumentException.class,
-                () -> bank.transfer(1, 2, -500, 1234));
+                () -> bank.transfer(1, 10, 500, "1234"));
 
-        assertEquals(1000, bank.checkBalance(1, 1234));
-        assertEquals(0, bank.checkBalance(2, 5678));
+        assertEquals(1000, bank.checkBalance(1, "1234"));
     }
 
 
     @Test
     public void testThatAccountCannotTransferMoneyToItself() {
 
-        bank.createAccount("Fiyin", 1234);
+        bank.registerCustomer("Fiyin", "Daniel", "1234");
+
         bank.deposit(1, 1000);
 
         assertThrows(IllegalArgumentException.class,
-                () -> bank.transfer(1, 1, 500, 1234));
+                () -> bank.transfer(1, 1, 500, "1234"));
 
-        assertEquals(1000, bank.checkBalance(1, 1234));
+        assertEquals(1000, bank.checkBalance(1, "1234"));
+    }
+
+
+
+    @Test
+    public void testThatRemovingOneAccountFromTwoAccountsLeavesOneAccount() {
+
+        bank.registerCustomer("Fiyin", "Daniel", "1234");
+        bank.registerCustomer("John", "Doe", "5678");
+
+        bank.removeAccount(1, "1234");
+
+        assertEquals(1, bank.getNumberOfAccounts());
     }
 
 
     @Test
-    public void testThatBankCanChangeAccountPinFrom1234To5678() {
+    public void testThatRemovedAccountCannotBeFound() {
 
-        bank.createAccount("Fiyin", 1234);
+        bank.registerCustomer("Fiyin", "Daniel", "1234");
 
-        bank.changePin(1, 1234, 5678);
+        bank.removeAccount(1, "1234");
 
-        assertEquals(0, bank.checkBalance(1, 5678));
+        assertThrows(IllegalArgumentException.class,
+                () -> bank.findAccount(1));
+    }
+
+
+    @Test
+    public void testThatRemovingAccountWithIncorrectPinDoesNotRemoveAccount() {
+
+        bank.registerCustomer("Fiyin", "Daniel", "1234");
+
+        assertThrows(InvalidPinException.class,
+                () -> bank.removeAccount(1, "9999"));
+
+        assertEquals(1, bank.getNumberOfAccounts());
+    }
+
+
+    @Test
+    public void testThatAccountWithPositiveBalanceCannotBeRemoved() {
+
+        bank.registerCustomer("Fiyin", "Daniel", "1234");
+
+        bank.deposit(1, 1000);
+
+        assertThrows(IllegalStateException.class,
+                () -> bank.removeAccount(1, "1234"));
+
+        assertEquals(1000, bank.checkBalance(1, "1234"));
+        assertEquals(1, bank.getNumberOfAccounts());
+    }
+
+
+    @Test
+    public void testThatRegisteringCustomerAfterRemovingAccountDoesNotReuseAccountNumber() {
+
+        bank.registerCustomer("Fiyin", "Daniel", "1234");
+        bank.registerCustomer("John", "Doe", "5678");
+
+        bank.removeAccount(1, "1234");
+
+        Account thirdAccount =
+                bank.registerCustomer("Peter", "Parker", "4321");
+
+        assertEquals(3, thirdAccount.getNumber());
     }
 }
